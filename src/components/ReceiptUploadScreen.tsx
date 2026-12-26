@@ -7,7 +7,6 @@ import {
   FileText,
   Loader2,
   RotateCw,
-  SlidersHorizontal,
   UploadCloud,
   ZoomIn,
   ZoomOut,
@@ -171,28 +170,6 @@ export const ReceiptUploadScreen: React.FC<ReceiptUploadScreenProps> = ({
     setSaveErrorMsg(null);
     setValidationErrors({});
     setConfirmDuplicateBypass(false);
-  };
-
-  const handleStatePreviewClick = (state: PreviewState) => {
-    setPreviewState(state);
-    setSaveErrorMsg(null);
-    setOcrErrorMsg(null);
-
-    if (state === 'recognized') {
-      applySampleDemo();
-    } else if (state === 'failed') {
-      setAiConfidence(null);
-      setOcrErrorMsg(
-        '영수증 텍스트가 흐리거나 접혀 있어 자동 인식에 실패했습니다. 아래 입력란에 결제 정보를 직접 입력해 주세요.'
-      );
-    } else if (state === 'save_error') {
-      setSaveErrorMsg(
-        'Supabase 서버 응답 지연으로 정산 내역을 저장하지 못했습니다. 네트워크 상태를 확인하고 다시 시도해 주세요.'
-      );
-    } else if (state === 'duplicate') {
-      applySampleDemo();
-      setPreviewState('duplicate');
-    }
   };
 
   const runServerOcr = async (file: File) => {
@@ -490,51 +467,8 @@ export const ReceiptUploadScreen: React.FC<ReceiptUploadScreenProps> = ({
     }
   };
 
-  const previewButtons: Array<{
-    id: PreviewState;
-    label: string;
-    danger?: boolean;
-  }> = [
-    { id: 'recognized', label: '인식 완료(96%)' },
-    { id: 'analyzing', label: 'AI 분석 중' },
-    { id: 'failed', label: '인식 실패(수동입력)' },
-    { id: 'duplicate', label: '중복 의심 경고' },
-    { id: 'save_error', label: '저장 실패 배너', danger: true },
-  ];
-
   return (
     <div className="space-y-5">
-      {/* Top state preview bar matching Screen 1 */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-5 py-3.5">
-        <div className="flex items-center gap-2 text-[13px] font-medium text-[#475569] whitespace-nowrap">
-          <SlidersHorizontal className="h-4 w-4 text-[#2563EB]" />
-          <span>상태 프리뷰:</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {previewButtons.map((btn) => {
-            const active = previewState === btn.id;
-            return (
-              <button
-                key={btn.id}
-                type="button"
-                onClick={() => handleStatePreviewClick(btn.id)}
-                className={`rounded-lg border px-3 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  btn.danger
-                    ? active
-                      ? 'border-[#DC2626] bg-[#FEE2E2] text-[#B91C1C]'
-                      : 'border-[#FECACA] bg-white text-[#DC2626] hover:bg-[#FEF2F2]'
-                    : active
-                    ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]'
-                    : 'border-[#E2E8F0] bg-white text-[#334155] hover:bg-[#F8FAFC]'
-                }`}
-              >
-                {btn.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Contextual error / warning banners */}
       {saveErrorMsg && (
         <ErrorBanner

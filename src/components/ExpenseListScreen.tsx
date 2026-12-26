@@ -42,7 +42,6 @@ interface ExpenseListScreenProps {
 }
 
 type StatusFilter = 'all' | ExpenseStatus;
-type TestMode = 'normal' | 'skeleton' | 'empty' | 'error';
 
 const PAGE_SIZE = 10;
 
@@ -63,7 +62,6 @@ export const ExpenseListScreen: React.FC<ExpenseListScreenProps> = ({
 }) => {
   const monthBounds = useMemo(() => getMonthBounds(selectedMonth), [selectedMonth]);
 
-  const [testMode, setTestMode] = useState<TestMode>('normal');
   const [dateStart, setDateStart] = useState<string>(monthBounds.start);
   const [dateEnd, setDateEnd] = useState<string>(
     selectedMonth === '2026-12' ? '2026-12-26' : monthBounds.end
@@ -113,10 +111,9 @@ export const ExpenseListScreen: React.FC<ExpenseListScreenProps> = ({
   }, [baseFiltered]);
 
   const filteredRows = useMemo(() => {
-    if (testMode === 'empty') return [];
     if (statusFilter === 'all') return baseFiltered;
     return baseFiltered.filter((e) => e.status === statusFilter);
-  }, [baseFiltered, statusFilter, testMode]);
+  }, [baseFiltered, statusFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -153,12 +150,8 @@ export const ExpenseListScreen: React.FC<ExpenseListScreenProps> = ({
     });
   };
 
-  const isLoadingView = loading || testMode === 'skeleton';
-  const activeError =
-    loadError ||
-    (testMode === 'error'
-      ? '지출 내역 조회 API 호출 중 일시적인 네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.'
-      : null);
+  const isLoadingView = loading;
+  const activeError = loadError;
 
   const handleDownloadCsv = () => {
     const targetRows =
@@ -170,80 +163,40 @@ export const ExpenseListScreen: React.FC<ExpenseListScreenProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Top Role View Toggle & Test State Bar matching Screen 2 */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-5 py-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="text-[12px] font-medium text-[#64748B]">권한 보기:</span>
-          <div className="inline-flex items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
-            <button
-              type="button"
-              disabled={isSupabaseConnected}
-              onClick={() => onChangeDemoRole('admin')}
-              className={`rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:cursor-default ${
-                effectiveRole === 'admin'
-                  ? 'bg-[#EFF6FF] text-[#2563EB]'
-                  : 'text-[#64748B] hover:text-[#334155]'
-              }`}
-            >
-              admin (경영지원팀)
-            </button>
-            <button
-              type="button"
-              disabled={isSupabaseConnected}
-              onClick={() => onChangeDemoRole('employee')}
-              className={`rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:cursor-default ${
-                effectiveRole === 'employee'
-                  ? 'bg-[#EFF6FF] text-[#2563EB]'
-                  : 'text-[#64748B] hover:text-[#334155]'
-              }`}
-            >
-              employee (임직원)
-            </button>
-          </div>
-          {isSupabaseConnected && (
-            <span className="text-[11px] text-[#64748B]">
-              (profiles.role 자동 반영됨)
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
+      {/* Top Role View Toggle Bar */}
+      <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-white px-5 py-3">
+        <span className="text-[12px] font-medium text-[#64748B]">권한 보기:</span>
+        <div className="inline-flex items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5">
           <button
             type="button"
-            onClick={() =>
-              setTestMode((m) => (m === 'skeleton' ? 'normal' : 'skeleton'))
-            }
-            className={`rounded-lg border px-3 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-              testMode === 'skeleton'
-                ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]'
-                : 'border-[#E2E8F0] bg-white text-[#334155] hover:bg-[#F8FAFC]'
+            disabled={isSupabaseConnected}
+            onClick={() => onChangeDemoRole('admin')}
+            className={`rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:cursor-default ${
+              effectiveRole === 'admin'
+                ? 'bg-[#EFF6FF] text-[#2563EB]'
+                : 'text-[#64748B] hover:text-[#334155]'
             }`}
           >
-            로딩 스켈레톤
+            admin (경영지원팀)
           </button>
           <button
             type="button"
-            onClick={() => setTestMode((m) => (m === 'empty' ? 'normal' : 'empty'))}
-            className={`rounded-lg border px-3 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-              testMode === 'empty'
-                ? 'border-[#2563EB] bg-[#EFF6FF] text-[#2563EB]'
-                : 'border-[#E2E8F0] bg-white text-[#334155] hover:bg-[#F8FAFC]'
+            disabled={isSupabaseConnected}
+            onClick={() => onChangeDemoRole('employee')}
+            className={`rounded-md px-3 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer disabled:cursor-default ${
+              effectiveRole === 'employee'
+                ? 'bg-[#EFF6FF] text-[#2563EB]'
+                : 'text-[#64748B] hover:text-[#334155]'
             }`}
           >
-            검색 결과 없음
-          </button>
-          <button
-            type="button"
-            onClick={() => setTestMode((m) => (m === 'error' ? 'normal' : 'error'))}
-            className={`rounded-lg border px-3 py-1.5 text-[12px] font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-              testMode === 'error'
-                ? 'border-[#DC2626] bg-[#FEE2E2] text-[#B91C1C]'
-                : 'border-[#FECACA] bg-white text-[#DC2626] hover:bg-[#FEF2F2]'
-            }`}
-          >
-            조회 실패 배너
+            employee (임직원)
           </button>
         </div>
+        {isSupabaseConnected && (
+          <span className="text-[11px] text-[#64748B]">
+            (profiles.role 자동 반영됨)
+          </span>
+        )}
       </div>
 
       {/* Filter Toolbar matching Screen 2 */}
@@ -393,11 +346,7 @@ export const ExpenseListScreen: React.FC<ExpenseListScreenProps> = ({
         <ErrorBanner
           title="지출 내역 조회 실패"
           message={activeError}
-          onRetry={() => {
-            setTestMode('normal');
-            onRetryLoad?.();
-          }}
-          onDismiss={() => setTestMode('normal')}
+          onRetry={onRetryLoad}
         />
       )}
 
@@ -527,7 +476,6 @@ export const ExpenseListScreen: React.FC<ExpenseListScreenProps> = ({
                       <button
                         type="button"
                         onClick={() => {
-                          setTestMode('normal');
                           setDepartmentFilter('all');
                           setCategoryFilter('all');
                           setStatusFilter('all');
