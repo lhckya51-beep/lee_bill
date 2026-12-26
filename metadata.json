@@ -1,0 +1,6 @@
+{
+  "name": "Smart Expence",
+  "description": "한국어 기업용 법인카드·영수증 정산 자동화 웹앱. Supabase 실시간 연동, AI 영수증 OCR 자동인식, 지출 내역 승인 관리 및 월별 통계 대시보드 제공.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
